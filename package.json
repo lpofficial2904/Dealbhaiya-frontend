@@ -1,0 +1,33 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "next build --webpack",
+    "lint": "eslint .",
+    "test": "node --test tests/location.test.js tests/nearby.test.js tests/search.test.js tests/marketplace.test.js tests/propertyIntelligence.test.js tests/browserTools.test.js tests/loanCalculator.test.js",
+    "start": "next start --port 5173",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"*.mjs\" \"scripts/*.mjs\" \"tests/*.js\" \"*.js\"",
+    "format:check": "prettier --check \"src/**/*.{js,css}\" \"*.mjs\" \"scripts/*.mjs\" \"tests/*.js\" \"*.js\"",
+    "test:next": "node --test tests/next.integration.test.js"
+  },
+  "dependencies": {
+    "framer-motion": "^14.14.0",
+    "next": "^16.4.6",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5"
+  }
+}

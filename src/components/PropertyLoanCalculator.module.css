@@ -1,0 +1,246 @@
+.content {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  padding: 18px;
+}
+.propertyCard {
+  align-self: center;
+}
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.intro h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #10283a;
+}
+.intro > span {
+  font-size: 10px;
+  color: #7b858d;
+}
+.inputs {
+  min-width: 0;
+}
+.control {
+  display: grid;
+  grid-template-columns: 1fr minmax(140px, 45%);
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.control > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #405767;
+}
+.number {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid #dfd5c3;
+  border-radius: 8px;
+  background: white;
+  overflow: hidden;
+}
+.number:focus-within {
+  outline: 2px solid #c5a368;
+  outline-offset: 2px;
+}
+.number input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  color: #10283a;
+  font-size: 14px;
+  font-weight: 650;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.number > span {
+  flex-shrink: 0;
+  padding-right: 10px;
+  font-size: 10px;
+  color: #876326;
+}
+.slider {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #a68042;
+}
+.slider:focus-visible {
+  outline: 2px solid #a68042;
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+.rangeLabels {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #7b858d;
+  margin-top: -5px;
+}
+.results {
+  min-width: 0;
+  align-self: stretch;
+  border: 1px solid #dbc7a4;
+  border-radius: 14px;
+  background: white;
+  overflow: hidden;
+}
+.emi {
+  padding: 17px 20px;
+  color: #edce9e;
+  background: linear-gradient(120deg, #10283a, #1e4053);
+}
+.emi > span {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+.emi strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.emi small {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 7px;
+  color: #bfccd4;
+}
+.emi p {
+  margin-top: 4px;
+  font-size: 10px;
+  color: #bfccd4;
+}
+.breakdown {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 17px 20px;
+}
+.donut {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.donut > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: white;
+  color: #876326;
+}
+.donut span {
+  font-size: 9px;
+}
+.legend {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.legend dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #70808a;
+  font-size: 10px;
+}
+.legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #c5a368;
+  border-radius: 2px;
+}
+.legend > div:last-child i {
+  background: #25495d;
+}
+.legend dd {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #10283a;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.total {
+  margin: 0 17px 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e9e2d5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #10283a;
+}
+.total > span {
+  font-size: 11px;
+  font-weight: 650;
+}
+.total small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  color: #7b858d;
+  font-weight: 400;
+}
+.total strong {
+  font-size: 17px;
+  color: #876326;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  border-top: 1px solid #e9e2d5;
+  margin: 0 18px;
+  padding: 10px 0 14px;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #7b858d;
+}
+.error {
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #9d3b2c;
+}
+@media (max-width: 650px) {
+  .content {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 18px;
+  }
+  .number input {
+    font-size: 16px;
+  }
+  .emi strong {
+    font-size: 28px;
+  }
+  .breakdown {
+    justify-content: center;
+  }
+}

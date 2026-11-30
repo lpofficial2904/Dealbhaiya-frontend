@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --font-body: "DM Sans", Arial, sans-serif;
+  --font-display: "Manrope", "DM Sans", Arial, sans-serif;
+  --color-brand: #0065e8;
+  --color-navy: #10283a;
+  --color-gold: #876326;
+  --color-gold-light: #edce9e;
+  --color-gold-line: #d5b579;
+  --color-ivory: #faf6ee;
+  --color-cyan: #4cdbf6;
+  --color-muted: #6b778a;
+  --color-line: #e4ebf4;
+  --animate-banner-reveal: banner-reveal 0.45s ease-out;
+  --animate-location-pulse-2: location-pulse 1s ease-in-out infinite;
+  @keyframes banner-reveal {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes location-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Gold details shared by content sections on every route. */
+@layer components {
+  .premium-heading {
+    color: var(--color-navy);
+  }
+  .premium-heading::after {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    margin-top: 0.65rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #a68042, #edce9e);
+  }
+}

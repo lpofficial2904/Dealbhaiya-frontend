@@ -1,0 +1,229 @@
+.footer {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 7% 45%, #132b40 0, transparent 47%), #091724;
+  border-top: 1px solid #253b4c;
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 354px;
+  border: 1px solid #a68b5c60;
+  border-radius: 24px;
+  background: #10283a;
+  box-shadow: 0 24px 60px #0003;
+}
+
+.bannerImage {
+  position: absolute;
+  inset: 0 0 0 31%;
+  z-index: -2;
+}
+
+.propertyImage {
+  object-fit: cover;
+  object-position: center 57%;
+  transition: transform 0.8s ease;
+}
+
+.banner:hover .propertyImage {
+  transform: scale(1.035);
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #10283a 0%,
+      #10283a 29%,
+      #10283aeb 40%,
+      #10283a70 58%,
+      #071c2910 80%
+    ),
+    linear-gradient(0deg, #071c2960, transparent 55%);
+}
+
+.bannerContent {
+  padding: 38px 42px 42px;
+  max-width: 630px;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: #e7c994;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+.eyebrow span {
+  height: 1px;
+  width: 26px;
+  background: #d5b579;
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4vw, 3.55rem);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.headline em {
+  color: #edce9e;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.description {
+  margin-top: 18px;
+  color: #d0dbe2;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.primaryAction {
+  background: linear-gradient(120deg, #f5dfbc, #ddbb83);
+  color: #10283a;
+  border: 1px solid #f1d8ad;
+  box-shadow: 0 4px 16px #0002;
+}
+.primaryAction:hover {
+  background: #fbe8c9;
+  box-shadow: 0 5px 24px #dfbc8326;
+}
+.secondaryAction {
+  color: #fff;
+  background: #10283a66;
+  border: 1px solid #ffffff4d;
+}
+.secondaryAction:hover {
+  background: #ffffff12;
+  border-color: #e7c994;
+}
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible {
+  outline: 2px solid #edce9e;
+  outline-offset: 4px;
+}
+.footerLink {
+  font-size: 0.875rem;
+}
+.socialLink {
+  box-shadow: inset 0 1px #ffffff08;
+}
+.contactCard {
+  min-width: 0;
+  position: relative;
+  padding: 24px 20px;
+  border: 1px solid #b89c6d40;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1c3444b3, #10233180);
+  box-shadow: inset 0 1px #ffffff08;
+}
+.contactEyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: #d9b980;
+  margin-bottom: 9px;
+}
+.contactIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #d5b57930;
+  background: #dcc18d0a;
+  color: #e7c994;
+}
+.bottomBar {
+  border-top: 1px solid #ffffff12;
+  background: #06121c66;
+}
+
+@media (max-width: 767px) {
+  .banner {
+    min-height: 0;
+    border-radius: 20px;
+    padding-top: 180px;
+  }
+  .bannerImage {
+    inset: 0 0 auto;
+    height: 270px;
+  }
+  .banner::before {
+    background: linear-gradient(
+      0deg,
+      #10283a 0%,
+      #10283a 43%,
+      #10283aeb 53%,
+      #10283a00 87%
+    );
+  }
+  .bannerContent {
+    padding: 24px 24px 30px;
+  }
+  .eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+  .eyebrow span {
+    width: 18px;
+  }
+  .headline {
+    font-size: clamp(2.5rem, 8vw, 3.4rem);
+  }
+  .description {
+    max-width: 300px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .primaryAction,
+  .secondaryAction {
+    padding: 0 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propertyImage,
+  .primaryAction,
+  .secondaryAction {
+    transition: none;
+  }
+  .banner:hover .propertyImage {
+    transform: none;
+  }
+}
