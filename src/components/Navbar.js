@@ -1,5 +1,5 @@
 import { cn, navigate } from "../lib";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Icon from "./Icon";
 
 import Modal from "./Modal";
@@ -116,22 +116,7 @@ export default function Navbar({
               <span>Saved{savedCount > 0 && ` (${savedCount})`}</span>
             </button>
             {user ? (
-              <>
-                <button
-                  className={`login-button ${navbarClasses.account}`}
-                  onClick={() => go("/account")}
-                >
-                  <Icon name="user" size={19} />
-                  <span>{user.name.split(" ")[0]}</span>
-                </button>
-                <button
-                  className={`icon-button logout ${navbarClasses.logout}`}
-                  onClick={onLogout}
-                  aria-label="Log out"
-                >
-                  <Icon name="logout" size={18} />
-                </button>
-              </>
+              <UserProfileDropdown user={user} onLogout={onLogout} />
             ) : (
               <button
                 className={`login-button ${navbarClasses.account}`}
@@ -261,6 +246,90 @@ export default function Navbar({
       </nav>
       {mobileMenu && <NavigationMenu onClose={() => setMobileMenu(false)} />}
     </>
+  );
+}
+
+function UserProfileDropdown({ user, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const container = useRef(null);
+  const trigger = useRef(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event) {
+      if (!container.current?.contains(event.target)) setOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={container}
+      className="relative max-[721px]:hidden"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className={`login-button ${navbarClasses.account}`}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={`${user.name}, profile options`}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="user" size={19} />
+        <span>{user.name.split(" ")[0]}</span>
+        <Icon name="chevron" size={13} />
+      </button>
+      {open && (
+        <div
+          id={panelId}
+          className="absolute right-0 top-full z-50 mt-3 w-60 rounded-2xl border border-[#e7dfd1] bg-white p-2 text-[#102d40] shadow-[0_16px_48px_rgba(16,45,64,0.16)]"
+        >
+          <div className="mb-1 border-b border-[#eee8de] px-3 py-3">
+            <p className="m-0 truncate text-sm font-semibold">{user.name}</p>
+            <p className="m-0 mt-1 truncate text-xs text-[#708295]">
+              {user.email}
+            </p>
+          </div>
+          <a
+            href="/account"
+            className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-inherit no-underline hover:bg-[#faf6ee] focus-visible:outline-2 focus-visible:outline-[#b68c48]"
+            onClick={(event) => {
+              event.preventDefault();
+              setOpen(false);
+              navigate("/account");
+            }}
+          >
+            <Icon name="user" size={18} /> My profile
+          </a>
+          <button
+            type="button"
+            className="flex w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 py-3 text-left text-sm font-medium text-[#a33e32] hover:bg-[#fff3ef] focus-visible:outline-2 focus-visible:outline-[#b68c48]"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+          >
+            <Icon name="logout" size={18} /> Logout
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -594,10 +663,6 @@ focus-visible:[outline:3px_solid_#51a6ff] focus-visible:[outline-offset:4px] fle
 gap-[7px] text-[13px] font-semibold whitespace-nowrap py-1.5 px-0 max-[961px]:[&_span]:hidden
 min-[1281px]:[&_>_span]:max-w-[85px] min-[1281px]:[&_>_span]:overflow-hidden
 min-[1281px]:[&_>_span]:text-ellipsis`,
-  logout: `[-webkit-tap-highlight-color:transparent] [touch-action:manipulation] cursor-pointer text-inherit
-border-0 bg-transparent bg-none disabled:opacity-[0.65] disabled:cursor-wait
-focus-visible:[outline:3px_solid_#51a6ff] focus-visible:[outline-offset:4px] flex items-center
-justify-center p-2 rounded-[8px] hover:bg-[#edf4ff] hover:bg-none max-[721px]:hidden`,
   post: `[-webkit-tap-highlight-color:transparent] [touch-action:manipulation] cursor-pointer
 disabled:opacity-[0.65] disabled:cursor-wait focus-visible:[outline:3px_solid_#51a6ff]
 focus-visible:[outline-offset:4px] inline-flex items-center justify-center gap-2.5 bg-transparent
