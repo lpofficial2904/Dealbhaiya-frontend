@@ -181,7 +181,9 @@ export default function WebsiteIntro({ children }) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.9, duration: 0.6, ease }}
               >
-                {brand?.tagline || "A better address. A new beginning."}
+                {(brand?.tagline || "HAR DEAL KA SAATHI")
+                  .replace(/\bsathi\b/gi, "saathi")
+                  .toUpperCase()}
               </motion.p>
               <motion.div
                 className={styles.rule}

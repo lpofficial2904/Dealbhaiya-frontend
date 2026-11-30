@@ -265,11 +265,22 @@ test("the public proxy supports website sessions and excludes Admin endpoints", 
       .status,
     404,
   );
-  const login = await request("/api/auth/register", {
+  const registered = await request("/api/auth/register", {
     method: "POST",
     headers: { Origin: origin },
     body: {
       name: "Website Owner",
+      email: "owner@example.test",
+      password: "NextTestPassword123!",
+      accountType: "owner",
+    },
+  });
+  assert.equal(registered.status, 200);
+  assert.equal(registered.headers.get("set-cookie"), null);
+  const login = await request("/api/auth/login", {
+    method: "POST",
+    headers: { Origin: origin },
+    body: {
       email: "owner@example.test",
       password: "NextTestPassword123!",
       accountType: "owner",
@@ -364,6 +375,11 @@ test("published property pages render photos, floor plans, location and SEO on t
     method: "POST",
     body: {
       title: "Next Mumbai Family Home",
+      listingContact: {
+        name: "Mumbai Sales Office",
+        phone: "+91 90000 00001",
+        whatsapp: "+91 90000 00002",
+      },
       type: "Apartment",
       purpose: "buy",
       price: 8000000,
@@ -424,6 +440,9 @@ test("published property pages render photos, floor plans, location and SEO on t
   const html = await response.text();
   assert.equal(response.status, 200, logs);
   assert.match(html, /<h1\b[^>]*>Next Mumbai Family Home<\/h1>/);
+  assert.match(html, /Mumbai Sales Office/);
+  assert.match(html, /href="tel:\+919000000001"/);
+  assert.match(html, /href="https:\/\/wa\.me\/919000000002\?text=/);
   assert.match(html, /aria-label="Show photo 2"/);
   assert.match(html, /View 2 photos/);
   assert.match(html, /Contact (?:<!-- -->)?owner/);

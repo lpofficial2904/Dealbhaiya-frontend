@@ -5,24 +5,35 @@ import { useState } from "react";
 import { uiClasses } from "../tailwindClasses";
 import { accountTypes } from "../accountTypes";
 
-export default function AuthenticationForm({ initialAccountType, onSuccess }) {
+export default function AuthenticationForm({
+  initialAccountType,
+  initialMode = "login",
+  onSuccess,
+}) {
   const [accountType, setAccountType] = useState(initialAccountType);
-  const [register, setRegister] = useState(false),
+  const [register, setRegister] = useState(initialMode === "register"),
     [error, setError] = useState(""),
+    [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
     setError("");
+    setMessage("");
     setBusy(true);
+    const form = e.currentTarget;
     try {
       const data = await api(`/auth/${register ? "register" : "login"}`, {
         method: "POST",
         body: JSON.stringify({
-          ...Object.fromEntries(new FormData(e.currentTarget)),
+          ...Object.fromEntries(new FormData(form)),
           accountType,
         }),
       });
-      onSuccess(data.user);
+      if (register) {
+        form.elements.password.value = "";
+        setRegister(false);
+        setMessage("Account created successfully. Log in to continue.");
+      } else onSuccess(data.user);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -44,6 +55,7 @@ export default function AuthenticationForm({ initialAccountType, onSuccess }) {
             onClick={() => {
               setAccountType(type);
               setError("");
+              setMessage("");
             }}
             className={cn(
               "rounded-lg border border-line px-2 py-2.5 text-sm font-semibold text-navy hover:bg-blue-50 disabled:opacity-60",
@@ -60,23 +72,25 @@ export default function AuthenticationForm({ initialAccountType, onSuccess }) {
           <div className={`form-tabs ${uiClasses.formTabs}`}>
             <button
               disabled={busy}
-              className={cn(uiClasses.buttonReset, !register ? "active" : "")}
-              onClick={() => {
-                setRegister(false);
-                setError("");
-              }}
-            >
-              Login
-            </button>
-            <button
-              disabled={busy}
               className={cn(uiClasses.buttonReset, register ? "active" : "")}
               onClick={() => {
                 setRegister(true);
                 setError("");
+                setMessage("");
               }}
             >
-              Create account
+              Sign up
+            </button>
+            <button
+              disabled={busy}
+              className={cn(uiClasses.buttonReset, !register ? "active" : "")}
+              onClick={() => {
+                setRegister(false);
+                setError("");
+                setMessage("");
+              }}
+            >
+              Login
             </button>
           </div>
           <form
@@ -139,6 +153,14 @@ export default function AuthenticationForm({ initialAccountType, onSuccess }) {
                 role="alert"
               >
                 {error}
+              </p>
+            )}
+            {message && (
+              <p
+                role="status"
+                className="rounded-lg bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
+              >
+                {message}
               </p>
             )}
             <button

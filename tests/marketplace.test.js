@@ -5,6 +5,63 @@ import { filterProperties } from "../src/search.js";
 import { localityInsights } from "../src/marketInsights.js";
 import { nearbySearchUrl } from "../src/nearby.js";
 import { readSearches, saveSearch } from "../src/searchHistory.js";
+import {
+  readViewedHistory,
+  saveViewedHistory,
+  mergeViewedHistory,
+} from "../src/viewHistory.js";
+
+test("recently viewed history survives reload without sharing accounts or guest activity", () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key),
+    setItem: (key, value) => values.set(key, value),
+  };
+  const view = { propertyId: "viewed-home", createdAt: "2026-11-30T08:00:00Z" };
+  saveViewedHistory("first-user", [view], storage);
+  assert.deepEqual(readViewedHistory("first-user", storage), [view]);
+  assert.deepEqual(readViewedHistory("other-user", storage), []);
+  assert.deepEqual(readViewedHistory(null, storage), []);
+  saveViewedHistory(null, [{ ...view, propertyId: "guest-home" }], storage);
+  assert.deepEqual(readViewedHistory("first-user", storage), [view]);
+  assert.deepEqual(
+    readViewedHistory("broken", { getItem: () => "invalid JSON" }),
+    [],
+  );
+  assert.doesNotThrow(() =>
+    saveViewedHistory("first-user", [view], {
+      setItem: () => {
+        throw new Error("Storage disabled");
+      },
+    }),
+  );
+});
+
+test("dashboard immediately merges device views with account history, newest first and without unavailable listings", () => {
+  const properties = [
+    { id: "home-a", title: "Current home title" },
+    { id: "home-b" },
+  ];
+  const server = [
+    { property: properties[0], createdAt: "2026-11-29T08:00:00Z" },
+  ];
+  const device = [
+    { propertyId: "home-a", createdAt: "2026-11-30T08:00:00Z" },
+    { propertyId: "home-b", createdAt: "2026-11-30T09:00:00Z" },
+    { propertyId: "unavailable", createdAt: "2026-11-30T10:00:00Z" },
+  ];
+  assert.deepEqual(
+    mergeViewedHistory([], device, properties).map(
+      (entry) => entry.property.id,
+    ),
+    ["home-b", "home-a"],
+  );
+  const merged = mergeViewedHistory(server, device, properties);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[1].createdAt, "2026-11-30T08:00:00Z");
+  assert.equal(merged[1].property.title, "Current home title");
+  assert.deepEqual(mergeViewedHistory(server, [], properties), server);
+});
 const require = createRequire(import.meta.url);
 const {
   filterProperties: apiFilter,

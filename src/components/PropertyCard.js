@@ -100,7 +100,7 @@ export default function PropertyCard({ property, saved, onSave }) {
         </div>
       </SiteLink>
 
-      {!property.sample && property.listedBy && (
+      {property.listedBy && (
         <div className="mx-4 mb-3 border-t border-slate-200 pt-3">
           <div className="flex items-center gap-2">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#faf3e5] font-bold text-[#946b2b]">
@@ -119,6 +119,7 @@ export default function PropertyCard({ property, saved, onSave }) {
           </div>
           <ListingContactButtons
             phone={property.listedBy.phone}
+            whatsapp={property.listedBy.whatsapp}
             title={property.title}
           />
         </div>

@@ -10,21 +10,28 @@ export default function WebsiteDialogs() {
   const app = useWebsite();
   const { modal } = app;
   if (!modal) return null;
+  const needsPostAuth = modal.type === "post" && !app.user;
+  const posting = modal.next === "post" || modal.type === "post";
 
   let title;
   let content;
 
-  switch (modal.type) {
+  switch (needsPostAuth ? "auth" : modal.type) {
     case "offer":
       title = "Make a property proposal";
       content = <PropertyOfferForm property={modal.property} />;
       break;
     case "auth":
-      title = "Log in or create an account";
+      title = posting
+        ? "Sign up or log in to post a property"
+        : "Log in or create an account";
       content = (
         <AuthenticationForm
           key={modal.accountType || "choose"}
-          initialAccountType={modal.accountType}
+          initialAccountType={
+            modal.accountType || (needsPostAuth ? "owner" : undefined)
+          }
+          initialMode={posting ? "register" : "login"}
           onSuccess={app.authenticated}
         />
       );
@@ -64,7 +71,11 @@ export default function WebsiteDialogs() {
   }
 
   return (
-    <Modal title={title} onClose={app.closeModal} wide={modal.type === "post"}>
+    <Modal
+      title={title}
+      onClose={app.closeModal}
+      wide={modal.type === "post" && !needsPostAuth}
+    >
       {content}
     </Modal>
   );

@@ -97,6 +97,7 @@ export default function PropertyListingForm({ onSuccess, existing }) {
     setBusy(true);
     const {
       publicPhone,
+      publicWhatsApp,
       publicEmail,
       developer,
       possession,
@@ -112,7 +113,11 @@ export default function PropertyListingForm({ onSuccess, existing }) {
       units,
       society,
     };
-    values.listingContact = { phone: publicPhone, email: publicEmail };
+    values.listingContact = {
+      phone: publicPhone,
+      whatsapp: publicWhatsApp,
+      email: publicEmail,
+    };
     values.purpose = purpose;
     values.brochureUrl = brochureUrl;
     values.image = image;
@@ -574,6 +579,17 @@ export default function PropertyListingForm({ onSuccess, existing }) {
                 required={!existing}
                 maxLength={30}
                 defaultValue={existing?.listingContact?.phone || ""}
+                className={uiClasses.inputReset}
+              />
+            </label>
+            <label>
+              WhatsApp number (optional)
+              <input
+                type="tel"
+                name="publicWhatsApp"
+                maxLength={30}
+                placeholder="Uses contact number if blank"
+                defaultValue={existing?.listingContact?.whatsapp || ""}
                 className={uiClasses.inputReset}
               />
             </label>

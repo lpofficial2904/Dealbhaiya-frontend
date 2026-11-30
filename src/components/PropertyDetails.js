@@ -498,7 +498,7 @@ function PropertyContact({
         </p>
       </div>
       <div className="space-y-4 p-4 sm:p-6">
-        {!property.sample && (
+        {(!property.sample || property.listedBy) && (
           <ListingContactProfile
             contact={property.listedBy || { role }}
             onEnquire={undefined}
@@ -592,7 +592,7 @@ function PropertyContact({
 }
 
 function ListingContactProfile({
-  contact: { name, role, phone, email },
+  contact: { name, role, phone, whatsapp, email },
   onEnquire,
   title,
 }) {
@@ -613,9 +613,16 @@ function ListingContactProfile({
           {name && <p className="text-sm text-slate-600">{role}</p>}
         </div>
       </div>
-      {(phone || email || onEnquire) && (
+      {(phone || whatsapp || email || onEnquire) && (
         <div className="mt-3 grid gap-1 border-t border-line pt-2">
-          <ListingContactButtons phone={phone} title={title} />
+          <ListingContactButtons
+            phone={phone}
+            whatsapp={whatsapp}
+            title={title}
+          />
+          {whatsapp && whatsapp !== phone && (
+            <p className="text-xs text-slate-600">WhatsApp: {whatsapp}</p>
+          )}
           {phone && (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, "")}`}

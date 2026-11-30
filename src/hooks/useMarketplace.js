@@ -110,14 +110,18 @@ export default function useMarketplace(initialData) {
       ? account.saved || []
       : [...new Set([...saved, ...(account.saved || [])])];
     setSaved(merged);
-    localStorage.setItem(savedStorageKey, JSON.stringify(merged));
+    try {
+      localStorage.setItem(savedStorageKey, JSON.stringify(merged));
+    } catch {
+      /* Account access must work even when browser storage is disabled. */
+    }
     api("/saved", {
       method: "PUT",
       body: JSON.stringify({ saved: merged }),
     }).catch(() => {});
 
     setModal(
-      modal?.next === "post"
+      modal?.next === "post" || modal?.type === "post"
         ? { type: "post" }
         : modal?.next === "enquiry"
           ? {
@@ -140,12 +144,18 @@ export default function useMarketplace(initialData) {
     });
   }
 
-  function postProperty() {
-    setModal(
-      user
-        ? { type: "post" }
-        : { type: "auth", next: "post", accountType: "owner" },
-    );
+  async function postProperty() {
+    try {
+      const { user: account } = await api("/auth/me");
+      setUser(account);
+      setModal(
+        account
+          ? { type: "post" }
+          : { type: "auth", next: "post", accountType: "owner" },
+      );
+    } catch (error) {
+      notify(error.message);
+    }
   }
 
   function editProperty(property) {

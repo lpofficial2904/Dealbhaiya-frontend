@@ -8,6 +8,7 @@ import { uiClasses } from "../tailwindClasses";
 import { accountTypes } from "../accountTypes";
 import PropertyOffers from "./PropertyOffers";
 import ListingReadiness from "./ListingReadiness";
+import { mergeViewedHistory } from "../viewHistory";
 import {
   SavedSearchDashboard,
   EnquiryStatus,
@@ -23,6 +24,8 @@ export default function AccountDashboard() {
     refresh,
     revision,
     notify,
+    properties,
+    viewedHistory,
   } = useWebsite();
   const [accountData, setData] = useState(null),
     [error, setError] = useState(""),
@@ -159,7 +162,11 @@ export default function AccountDashboard() {
           </div>
           <RecentAccountActivity
             searches={data.recentSearches || []}
-            views={data.recentViews || []}
+            views={mergeViewedHistory(
+              data.recentViews || [],
+              viewedHistory,
+              properties,
+            )}
           />
           <h2 className="m-0 font-display tracking-[-0.045em] text-[30px] leading-[1.3] font-extrabold max-[721px]:text-[25px] [&_span]:text-brand">
             Your properties

@@ -7,7 +7,7 @@ import useBuyerTools from "../hooks/useBuyerTools";
 
 export default function WebsiteProvider({ children, initialData }) {
   const marketplace = useMarketplace(initialData);
-  const buyerTools = useBuyerTools(marketplace.notify);
+  const buyerTools = useBuyerTools(marketplace.notify, marketplace.user?.id);
   const route = useRoute(marketplace.closeModal);
   const content = useSiteContent(initialData);
   const search = usePropertySearch(route.path);
