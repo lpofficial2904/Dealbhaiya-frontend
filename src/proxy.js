@@ -18,7 +18,7 @@ export async function proxy(request) {
     return Response.json({ error: "API endpoint not found." }, { status: 404 });
   const target = new URL(
     source.pathname + source.search,
-    process.env.API_ORIGIN || "http://127.0.0.1:5003",
+    process.env.API_ORIGIN || "https://api.dealbhaiya.com",
   );
   const headers = new Headers(request.headers);
   for (const name of ["host", "connection", "content-length"])

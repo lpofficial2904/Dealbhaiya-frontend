@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 
-const apiOrigin = process.env.API_ORIGIN || "http://127.0.0.1:5003";
+const apiOrigin = process.env.API_ORIGIN || "https://api.dealbhaiya.com";
 
 export class ApiError extends Error {
   constructor(message, status) {

@@ -216,6 +216,29 @@ test("advanced property tools render on the server and private APIs require a se
   }
 });
 
+test("public routes support direct opening and repeated full-page refreshes with metadata", async () => {
+  for (const route of [
+    "/properties",
+    "/compare",
+    "/matches",
+    "/assistant",
+    "/insights",
+    "/saved",
+    "/account",
+  ]) {
+    for (let refresh = 0; refresh < 2; refresh++) {
+      const response = await request(route, {
+        headers: { "Cache-Control": "no-cache" },
+      });
+      const html = await response.text();
+      assert.equal(response.status, 200, `${route} refresh ${refresh + 1}`);
+      assert.match(html, /<title>/);
+      assert.match(html, /rel="canonical"/);
+      assert.doesNotMatch(html, /<h1[^>]*>404/);
+    }
+  }
+});
+
 test("the public proxy supports website sessions and excludes Admin endpoints", async () => {
   const credentials = {
     username: "next-test-admin",
