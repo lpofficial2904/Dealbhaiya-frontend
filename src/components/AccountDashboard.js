@@ -11,7 +11,7 @@ import ListingReadiness from "./ListingReadiness";
 import {
   SavedSearchDashboard,
   EnquiryStatus,
-  RecentlyViewed,
+  RecentAccountActivity,
 } from "./BuyerDashboard";
 
 export default function AccountDashboard() {
@@ -24,15 +24,16 @@ export default function AccountDashboard() {
     revision,
     notify,
   } = useWebsite();
-  const [data, setData] = useState(null),
+  const [accountData, setData] = useState(null),
     [error, setError] = useState(""),
     [removing, setRemoving] = useState(null);
+  const data = accountData?.accountId === user?.id ? accountData : null;
   useEffect(() => {
     if (user) {
       let active = true;
       api("/account")
         .then((result) => {
-          if (active) setData(result);
+          if (active) setData({ ...result, accountId: user.id });
         })
         .catch((err) => {
           if (active) setError(err.message);
@@ -156,6 +157,10 @@ export default function AccountDashboard() {
               <span>Sent enquiries</span>
             </div>
           </div>
+          <RecentAccountActivity
+            searches={data.recentSearches || []}
+            views={data.recentViews || []}
+          />
           <h2 className="m-0 font-display tracking-[-0.045em] text-[30px] leading-[1.3] font-extrabold max-[721px]:text-[25px] [&_span]:text-brand">
             Your properties
           </h2>
@@ -318,7 +323,6 @@ export default function AccountDashboard() {
           <SavedSearchDashboard />
           <PropertyOffers />
           <ListingReadiness properties={data.properties} onEdit={onEdit} />
-          <RecentlyViewed />
         </>
       )}
     </div>

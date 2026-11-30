@@ -527,8 +527,31 @@ test("a property added on the public website uses the same detail layout after p
   assert.match(html, /Listed by/);
   assert.match(html, /Website Owner/);
   assert.match(html, /href="tel:\+919000000001"/);
+  assert.match(html, /href="https:\/\/wa\.me\/919000000001\?text=/);
   assert.match(html, /href="mailto:listing@example\.test"/);
   assert.doesNotMatch(html, /owner@example\.test/);
+  const resultsHtml = await (
+    await request("/properties?query=Owner%20Detail%20Layout%20Test")
+  ).text();
+  assert.match(resultsHtml, /Website Owner/);
+  assert.match(resultsHtml, /href="tel:\+919000000001"/);
+  assert.match(resultsHtml, /href="https:\/\/wa\.me\/919000000001\?text=/);
+  for (const activity of [
+    { kind: "view", propertyId: ownerProperty.id },
+    { kind: "search", filters: { location: "Malviya Nagar", purpose: "buy" } },
+  ]) {
+    const recorded = await request("/api/account/activity", {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: origin },
+      body: activity,
+    });
+    assert.equal(recorded.status, 200);
+  }
+  const account = await (
+    await request("/api/account", { headers: { Cookie: cookie } })
+  ).json();
+  assert.equal(account.recentViews[0].property.id, ownerProperty.id);
+  assert.equal(account.recentSearches[0].filters.location, "Malviya Nagar");
   const managed = {
     highlights: ["Admin-managed owner listing"],
     developer: { name: "Managed Builder", verified: true },

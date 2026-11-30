@@ -19,6 +19,7 @@ import PropertyGallery from "./PropertyGallery";
 import PropertyHighlights from "./PropertyHighlights";
 import SiteLink from "./SiteLink";
 import { uiClasses } from "../tailwindClasses";
+import ListingContactButtons from "./ListingContactButtons";
 
 export default function PropertyDetails({ property: initialProperty }) {
   const [property, setProperty] = useState(initialProperty);
@@ -76,7 +77,6 @@ function PropertyDetailsContent({ property }) {
       : (planName) => enquireProperty(property, planName);
   const hasAmenities =
     property.amenities?.length || property.amenityPhotos?.length;
-  const contact = property.listedBy || { role: property.postedBy || "Owner" };
   const location = [property.locality, property.city, property.state]
     .filter(Boolean)
     .join(", ");
@@ -88,6 +88,13 @@ function PropertyDetailsContent({ property }) {
   useEffect(() => {
     rememberProperty(property.id);
   }, [property.id, rememberProperty]);
+  useEffect(() => {
+    if (!user?.id) return;
+    api("/account/activity", {
+      method: "POST",
+      body: JSON.stringify({ kind: "view", propertyId: property.id }),
+    }).catch(() => {});
+  }, [property.id, user?.id]);
 
   async function copyLink() {
     try {
@@ -231,9 +238,6 @@ function PropertyDetailsContent({ property }) {
             aria-label="Seller and listing highlights"
             className="grid min-w-0 gap-4"
           >
-            {!property.sample && (
-              <ListingContactProfile contact={contact} onEnquire={onEnquire} />
-            )}
             <ListingHighlights property={property} />
           </aside>
         </div>
@@ -494,6 +498,13 @@ function PropertyContact({
         </p>
       </div>
       <div className="space-y-4 p-4 sm:p-6">
+        {!property.sample && (
+          <ListingContactProfile
+            contact={property.listedBy || { role }}
+            onEnquire={undefined}
+            title={property.title}
+          />
+        )}
         <div className="flex items-center gap-3 rounded-xl border border-line px-3 py-3.5 text-navy">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-brand">
             <Icon name="key" size={19} />
@@ -583,6 +594,7 @@ function PropertyContact({
 function ListingContactProfile({
   contact: { name, role, phone, email },
   onEnquire,
+  title,
 }) {
   return (
     <section
@@ -603,6 +615,7 @@ function ListingContactProfile({
       </div>
       {(phone || email || onEnquire) && (
         <div className="mt-3 grid gap-1 border-t border-line pt-2">
+          <ListingContactButtons phone={phone} title={title} />
           {phone && (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, "")}`}

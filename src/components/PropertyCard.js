@@ -3,6 +3,7 @@ import Icon from "./Icon";
 import SiteLink from "./SiteLink";
 import { uiClasses } from "../tailwindClasses";
 import useWebsite from "../hooks/useWebsite";
+import ListingContactButtons from "./ListingContactButtons";
 
 const card = `property-card group relative flex min-w-0 rounded-2xl border border-slate-200 bg-white
   shadow-[0_3px_14px_#0d294808] transition-colors hover:border-gold-line
@@ -23,7 +24,7 @@ export default function PropertyCard({ property, saved, onSave }) {
   const badge = property.badge || (isRental ? "For rent" : "For sale");
 
   return (
-    <article className={card}>
+    <article className={`${card} flex-col`}>
       <SiteLink
         href={`/property/${property.id}`}
         className="flex min-w-0 flex-1 flex-col rounded-2xl p-2 focus-visible:outline-offset-[-2px]"
@@ -98,6 +99,30 @@ export default function PropertyCard({ property, saved, onSave }) {
           </div>
         </div>
       </SiteLink>
+
+      {!property.sample && property.listedBy && (
+        <div className="mx-4 mb-3 border-t border-slate-200 pt-3">
+          <div className="flex items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#faf3e5] font-bold text-[#946b2b]">
+              {property.listedBy.name?.charAt(0).toUpperCase() || (
+                <Icon name="user" size={16} />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-navy">
+                {property.listedBy.name || property.listedBy.role}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {property.listedBy.role}
+              </p>
+            </div>
+          </div>
+          <ListingContactButtons
+            phone={property.listedBy.phone}
+            title={property.title}
+          />
+        </div>
+      )}
 
       <button
         type="button"

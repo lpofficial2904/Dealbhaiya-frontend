@@ -8,7 +8,7 @@ import { filterProperties } from "../search";
 import { readSearches, saveSearch } from "../searchHistory";
 import PropertyCard from "./PropertyCard";
 import Icon from "./Icon";
-import { cn } from "../lib";
+import { api, cn } from "../lib";
 import { getCurrentLocation } from "../location";
 import { setNearbyOrigin, nearbyProperties } from "../nearby";
 import { uiClasses } from "../tailwindClasses";
@@ -26,7 +26,7 @@ export default function PropertyListings({
   embedded = false,
   onReset,
 }) {
-  const { site, searchProperties } = useWebsite();
+  const { site, searchProperties, user } = useWebsite();
   const q = Object.fromEntries(new URLSearchParams(query));
   const nearby = !savedOnly && q.nearby === "true";
   const radius = [5, 10, 25, 50, 100].includes(Number(q.radius))
@@ -67,6 +67,14 @@ export default function PropertyListings({
             site.brand.serviceArea) + " properties",
     });
   }, [query, savedOnly, site.brand.serviceArea]);
+  useEffect(() => {
+    if (!user?.id || savedOnly || !query) return;
+    const filters = Object.fromEntries(new URLSearchParams(query));
+    api("/account/activity", {
+      method: "POST",
+      body: JSON.stringify({ kind: "search", filters }),
+    }).catch(() => {});
+  }, [query, savedOnly, user?.id]);
   async function locate() {
     if (!window.isSecureContext) {
       setError("Use HTTPS or localhost to enable your current location.");

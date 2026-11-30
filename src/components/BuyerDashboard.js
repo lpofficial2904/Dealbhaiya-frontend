@@ -230,6 +230,113 @@ export function EnquiryStatus({ enquiry, owner, onUpdate }) {
   );
 }
 
+export function RecentAccountActivity({ searches, views }) {
+  return (
+    <section
+      aria-label="Your browsing activity"
+      className="mb-8 grid gap-5 lg:grid-cols-2"
+    >
+      <div className="rounded-2xl border border-line bg-white p-5">
+        <h2 className="!mt-0 font-display text-xl font-extrabold text-navy">
+          Recent searches
+        </h2>
+        {!searches.length && (
+          <p className="text-sm text-slate-500">
+            Your searches after login will appear here.
+          </p>
+        )}
+        <ul className="max-h-80 space-y-2 overflow-y-auto">
+          {searches.map((search) => (
+            <li key={search.url}>
+              <SiteLink
+                href={search.url}
+                className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-navy no-underline hover:bg-[#faf3e5]"
+              >
+                <Icon name="search" size={18} />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold">
+                    {(search.filters.nearby === "true" && "Near me") ||
+                      search.filters.query ||
+                      search.filters.location ||
+                      "Property search"}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {[
+                      search.filters.purpose === "rent"
+                        ? "For rent"
+                        : "For sale",
+                      search.filters.type || search.filters.types,
+                      search.filters.bhk && `${search.filters.bhk} BHK`,
+                      search.filters.budget &&
+                        `Up to ${money(Number(search.filters.budget))}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                  <time
+                    className="mt-1 block text-xs text-slate-500"
+                    dateTime={search.createdAt}
+                  >
+                    {new Date(search.createdAt).toLocaleString("en-IN")}
+                  </time>
+                </span>
+              </SiteLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-2xl border border-line bg-white p-5">
+        <h2 className="!mt-0 font-display text-xl font-extrabold text-navy">
+          Recently viewed properties
+        </h2>
+        {!views.length && (
+          <p className="text-sm text-slate-500">
+            Properties you open after login will appear here.
+          </p>
+        )}
+        <ul className="max-h-80 space-y-2 overflow-y-auto">
+          {views.map(({ property, createdAt }) => (
+            <li key={property.id}>
+              <SiteLink
+                href={`/property/${property.id}`}
+                className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-navy no-underline hover:bg-[#faf3e5]"
+              >
+                <img
+                  src={property.image}
+                  alt=""
+                  width="64"
+                  height="64"
+                  loading="lazy"
+                  className="size-16 shrink-0 rounded-lg object-cover"
+                />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold">
+                    {property.title}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {[property.locality, property.city]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
+                  <span className="block text-sm font-bold text-[#946b2b]">
+                    {money(property.price, property.purpose === "rent")}
+                  </span>
+                  <time
+                    className="block text-xs text-slate-500"
+                    dateTime={createdAt}
+                  >
+                    {new Date(createdAt).toLocaleString("en-IN")}
+                  </time>
+                </span>
+              </SiteLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function RecentlyViewed({ excludeId }) {
   const { viewedIds, properties, saved, saveProperty } = useWebsite();
   const items = viewedIds

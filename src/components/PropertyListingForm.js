@@ -562,14 +562,16 @@ export default function PropertyListingForm({ onSuccess, existing }) {
           <p className="mb-3 text-sm text-slate-600">
             {user?.name ? `Listed by ${user.name}. ` : ""}
             Only add a phone number or email you want shown to visitors. Buyers
-            can also send an enquiry through DealBhaiya.
+            can call or WhatsApp this number directly, or send an enquiry
+            through DealBhaiya.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label>
-              Public phone (optional)
+              Phone for Call / WhatsApp{existing ? " (optional)" : ""}
               <input
                 type="tel"
                 name="publicPhone"
+                required={!existing}
                 maxLength={30}
                 defaultValue={existing?.listingContact?.phone || ""}
                 className={uiClasses.inputReset}
