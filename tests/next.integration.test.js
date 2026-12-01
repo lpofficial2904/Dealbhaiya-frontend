@@ -91,7 +91,7 @@ before(
       "ADMIN_USERNAME=next-test-admin\nADMIN_PASSWORD=NextTestPassword123!\n",
     );
     apiOrigin = `http://127.0.0.1:${backendPort}`;
-    start(["server.js"], backendRoot, {
+    start(["tests/serve.cjs"], backendRoot, {
       PORT: String(backendPort),
       DATA_DIR: storage,
       MONGODB_URI: "",
@@ -375,6 +375,17 @@ test("published property pages render photos, floor plans, location and SEO on t
     method: "POST",
     body: {
       title: "Next Mumbai Family Home",
+      moreDetails: {
+        about:
+          "Extended project description saved from the administrator.\n\nMore information about this property.",
+        overview: [
+          { label: "Towers", value: "14" },
+          { label: "Open area", value: "78%" },
+        ],
+        specifications: [
+          { title: "Flooring", details: "Vitrified tiles in the living room." },
+        ],
+      },
       listingContact: {
         name: "Mumbai Sales Office",
         phone: "+91 90000 00001",
@@ -440,6 +451,8 @@ test("published property pages render photos, floor plans, location and SEO on t
   const html = await response.text();
   assert.equal(response.status, 200, logs);
   assert.match(html, /<h1\b[^>]*>Next Mumbai Family Home<\/h1>/);
+  assert.ok(html.includes('aria-label="Related to your search"'));
+  assert.match(html, /Similar properties/);
   assert.match(html, /Mumbai Sales Office/);
   assert.match(html, /href="tel:\+919000000001"/);
   assert.match(html, /href="https:\/\/wa\.me\/919000000002\?text=/);
@@ -450,6 +463,25 @@ test("published property pages render photos, floor plans, location and SEO on t
   assert.match(html, /Test Hospital/);
   assert.match(html, /Floor plans &amp; pricing/);
   assert.match(html, /Property details &amp; technical summary/);
+  assert.ok(html.includes('id="more-about-property"'));
+  assert.match(
+    html.replace(/<!--.*?-->/g, ""),
+    /More about Next Mumbai Family Home/,
+  );
+  assert.match(
+    html,
+    /Extended project description saved from the administrator/,
+  );
+  assert.match(html, /Interiors and other specifications/);
+  assert.match(html, /Vitrified tiles in the living room/);
+  assert.deepEqual(
+    (await (await request(`/api/properties/${property.id}`)).json()).property
+      .moreDetails.overview,
+    [
+      { label: "Towers", value: "14" },
+      { label: "Open area", value: "78%" },
+    ],
+  );
   assert.match(html, /Mumbai Project Developer/);
   assert.match(html, /Admin-managed corner residence/);
   assert.match(html, /40 feet/);
@@ -682,6 +714,8 @@ test("search URLs render matching properties and filter pages are noindex", asyn
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /Next Mumbai Family Home/);
+  assert.ok(html.includes('aria-label="Related to your search"'));
+  assert.match(html, /Nearest properties/);
   assert.match(html, /name="robots" content="noindex, follow"/);
 });
 
@@ -843,4 +877,44 @@ test("public admin links redirect to the independent admin application", async (
     response.headers.get("location"),
     /localhost:5174\/admin\/content$/,
   );
+});
+
+test("public proxy streams saved admin changes and immediately serves fresh content", async () => {
+  const controller = new AbortController();
+  let reader;
+  const readUpdate = async () => {
+    let frame = "";
+    while (!frame.includes("\n\n")) {
+      const chunk = await reader.read();
+      assert.equal(chunk.done, false);
+      frame += new TextDecoder().decode(chunk.value);
+    }
+    assert.match(frame, /event: update/);
+    return JSON.parse(frame.split("data: ")[1].split("\n")[0]).version;
+  };
+  try {
+    const stream = await fetch(origin + "/api/site/events", {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+    });
+    assert.equal(stream.status, 200);
+    assert.match(stream.headers.get("content-type"), /text\/event-stream/);
+    reader = stream.body.getReader();
+    const original = await readUpdate();
+    const current = await (await adminRequest("/site")).json();
+    current.site.brand.tagline = "Immediately published website tagline";
+    assert.equal(
+      (await adminRequest("/site", { method: "PUT", body: current })).status,
+      200,
+    );
+    assert.notEqual(await readUpdate(), original);
+    const site = await (await request("/api/site")).json();
+    assert.equal(site.site.brand.tagline, current.site.brand.tagline);
+    assert.match(
+      await (await request("/")).text(),
+      /Immediately published website tagline/,
+    );
+  } finally {
+    controller.abort();
+    if (reader) await reader.cancel().catch(() => {});
+  }
 });

@@ -7,7 +7,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "next build --webpack",
     "lint": "eslint .",
-    "test": "node --test tests/location.test.js tests/nearby.test.js tests/search.test.js tests/marketplace.test.js tests/propertyIntelligence.test.js tests/browserTools.test.js tests/loanCalculator.test.js",
+    "test": "node --test tests/location.test.js tests/nearby.test.js tests/search.test.js tests/relatedProperties.test.js tests/marketplace.test.js tests/propertyIntelligence.test.js tests/browserTools.test.js tests/loanCalculator.test.js",
     "start": "next start --port 5173",
     "format": "prettier --write \"src/**/*.{js,css}\" \"*.mjs\" \"scripts/*.mjs\" \"tests/*.js\" \"*.js\"",
     "format:check": "prettier --check \"src/**/*.{js,css}\" \"*.mjs\" \"scripts/*.mjs\" \"tests/*.js\" \"*.js\"",

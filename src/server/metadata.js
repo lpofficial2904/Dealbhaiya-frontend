@@ -1,5 +1,6 @@
 import "server-only";
 import { readApi } from "./api";
+import { areaLabel } from "../propertyArea";
 
 export const siteOrigin = process.env.SITE_URL || "http://localhost:5173";
 export const absoluteUrl = (value) => new URL(value, siteOrigin).href;
@@ -31,7 +32,7 @@ export async function buildMetadata(
   const description =
     specific.description ||
     (property
-      ? `${property.type} in ${property.locality}, ${property.city}. ${property.area} sq.ft. ${property.description.slice(0, 100)}`
+      ? `${property.type} in ${property.locality}, ${property.city}. ${areaLabel(property)}. ${property.description.slice(0, 100)}`
       : page?.intro || site.seo.description);
   const image = absoluteUrl(
     property?.image ||

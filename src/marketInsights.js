@@ -1,3 +1,4 @@
+import { hasSquareFootArea } from "./propertyArea.js";
 export function localityInsights(properties, city, locality, purpose = "buy") {
   const listings = properties.filter(
     (p) =>
@@ -9,7 +10,13 @@ export function localityInsights(properties, city, locality, purpose = "buy") {
       !["draft", "archived"].includes(p.publicationStatus),
   );
   const rates = listings
-    .filter((p) => Number.isFinite(p.price) && p.price > 0 && p.area > 0)
+    .filter(
+      (p) =>
+        hasSquareFootArea(p) &&
+        Number.isFinite(p.price) &&
+        p.price > 0 &&
+        p.area > 0,
+    )
     .map((p) => p.price / p.area)
     .sort((a, b) => a - b);
   const mid = Math.floor(rates.length / 2);

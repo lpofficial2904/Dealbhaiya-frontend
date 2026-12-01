@@ -88,7 +88,15 @@ export default function PropertyMap({ properties }) {
       </div>
       <p className="border-t border-line px-4 py-3 text-sm text-slate-500">
         {pinned.length} of {properties.length} results have map pins. Select a
-        listing to explore its location on OpenStreetMap.
+        listing to explore its location on OpenStreetMap.{" "}
+        <a
+          className="font-semibold text-brand underline"
+          href={`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open selected location in Google Maps
+        </a>
       </p>
     </section>
   );

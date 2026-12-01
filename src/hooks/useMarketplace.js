@@ -207,6 +207,11 @@ export default function useMarketplace(initialData) {
   }
 
   return {
+    profileUpdated: (account) => {
+      setUser(account);
+      refresh();
+      notify("Public profile saved.");
+    },
     properties,
     user,
     saved,

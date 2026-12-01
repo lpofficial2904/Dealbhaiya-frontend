@@ -11,6 +11,7 @@ export default function PropertyEnquiryForm({
   initialKind = "enquiry",
   user,
   onSuccess,
+  embedded = false,
 }) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -49,9 +50,17 @@ export default function PropertyEnquiryForm({
     }
   }
   return (
-    <form onSubmit={submit} className={`stack-form ${uiClasses.formStack}`}>
+    <form
+      onSubmit={submit}
+      className={
+        embedded
+          ? `grid gap-4 sm:grid-cols-2 [&_label]:flex [&_label]:flex-col [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold [&_input]:min-w-0 [&_input]:rounded-lg [&_input]:border [&_input]:border-slate-200 [&_input]:bg-white [&_input]:p-3 [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-slate-200 [&_textarea]:bg-white [&_textarea]:p-3 [&_select]:rounded-lg [&_select]:border [&_select]:border-slate-200 [&_select]:bg-white [&_select]:p-3 [&_p]:sm:col-span-2 [&_fieldset]:sm:col-span-2 [&_.checkbox-label]:flex-row [&_.checkbox-label]:sm:col-span-2`
+          : `stack-form ${uiClasses.formStack}`
+      }
+    >
       <p className="m-0 leading-[1.7] muted text-muted text-[13px]">
-        Interested in {property.title}? Send your details to the property owner.
+        Interested in {property.title}? Send your details to the property
+        advertiser.
       </p>
       <label>
         Your name
@@ -120,6 +129,7 @@ export default function PropertyEnquiryForm({
         <input
           type="tel"
           name="phone"
+          defaultValue={user?.publicProfile?.phone || ""}
           required
           pattern="[6-9][0-9]{9}"
           maxLength={10}
@@ -127,7 +137,7 @@ export default function PropertyEnquiryForm({
           className={uiClasses.inputReset}
         />
       </label>
-      <label>
+      <label className={embedded ? "sm:col-span-2" : undefined}>
         Message
         <textarea
           name="message"

@@ -4,6 +4,7 @@ import useWebsite from "../hooks/useWebsite";
 import { useEffect, useState } from "react";
 import { api, money, navigate } from "../lib";
 import Icon from "./Icon";
+import AccountProfile from "./AccountProfile";
 import { uiClasses } from "../tailwindClasses";
 import { accountTypes } from "../accountTypes";
 import PropertyOffers from "./PropertyOffers";
@@ -140,6 +141,7 @@ export default function AccountDashboard() {
           {error}
         </p>
       )}
+      <AccountProfile key={user.id} user={user} />
       {!data ? (
         <p className="m-0 leading-[1.7]">Loading your dashboard…</p>
       ) : (

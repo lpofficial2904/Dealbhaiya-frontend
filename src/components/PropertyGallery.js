@@ -84,6 +84,24 @@ export default function PropertyGallery({ property, children }) {
         )}
       </div>
       {children}
+      {property.videoUrl && (
+        <div className="border-t border-white/10 p-3 sm:p-4">
+          <h2 className="mb-3 text-base font-bold text-white">
+            Property video
+          </h2>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster={property.image}
+            className="max-h-[70vh] w-full rounded-xl bg-black"
+            aria-label={`${property.title} video`}
+          >
+            <source src={property.videoUrl} type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
+        </div>
+      )}
 
       {isOpen && (
         <PropertyPhotoDialog

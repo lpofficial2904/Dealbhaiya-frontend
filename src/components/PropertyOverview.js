@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { areaLabel } from "../propertyArea";
 import Icon from "./Icon";
 import { getPropertyPhotos, PropertyPhotoDialog } from "./PropertyGallery";
 import SiteLink from "./SiteLink";
@@ -47,8 +48,7 @@ export default function PropertyOverview({ property }) {
     : [
         location && `Located in ${location}`,
         property.bhk > 0 && `${property.bhk} BHK ${property.type || "home"}`,
-        property.area > 0 &&
-          `${Number(property.area).toLocaleString("en-IN")} sq.ft. listed area`,
+        property.area > 0 && `${areaLabel(property)} listed area`,
         property.furnishing && `${property.furnishing} property`,
         property.status,
         project.reraNumber &&

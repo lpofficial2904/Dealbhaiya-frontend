@@ -51,8 +51,11 @@ export function propertyMatch(property, preferences) {
     add(
       "Area",
       10,
-      property.area >= Number(preferences.minArea),
-      property.area ? `${property.area} sq.ft. listed` : "Area not provided",
+      (!property.areaUnit || property.areaUnit === "sqft") &&
+        property.area >= Number(preferences.minArea),
+      property.area
+        ? `${property.area} ${property.areaUnit === "bigha" ? "bigha" : "sq.ft."} listed`
+        : "Area not provided",
     );
   if (preferences.amenities?.length) {
     const available = [

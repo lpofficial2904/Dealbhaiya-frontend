@@ -124,6 +124,19 @@ export default function AuthenticationForm({
                 className={uiClasses.inputReset}
               />
             </label>
+            {register && (
+              <label>
+                Public phone number (optional)
+                <input
+                  name="publicPhone"
+                  type="tel"
+                  maxLength={30}
+                  autoComplete="tel"
+                  placeholder="Shown on your property listings"
+                  className={uiClasses.inputReset}
+                />
+              </label>
+            )}
             <label>
               Password
               <input

@@ -20,6 +20,11 @@ import PropertyHighlights from "./PropertyHighlights";
 import SiteLink from "./SiteLink";
 import { uiClasses } from "../tailwindClasses";
 import ListingContactButtons from "./ListingContactButtons";
+import PageNotFound from "./PageNotFound";
+import { areaLabel } from "../propertyArea";
+import AdvertiserProfile from "./AdvertiserProfile";
+import PropertyMoreDetails from "./PropertyMoreDetails";
+import RelatedProperties from "./RelatedProperties";
 
 export default function PropertyDetails({ property: initialProperty }) {
   const [property, setProperty] = useState(initialProperty);
@@ -34,7 +39,8 @@ export default function PropertyDetails({ property: initialProperty }) {
           `/properties/${encodeURIComponent(initialProperty.id)}`,
         );
         if (active) setProperty(data.property);
-      } catch {
+      } catch (error) {
+        if (active && error.status === 404) setProperty(null);
         /* Keep the last successfully loaded property during network interruptions. */
       } finally {
         pending = false;
@@ -43,13 +49,19 @@ export default function PropertyDetails({ property: initialProperty }) {
     refresh();
     const timer = setInterval(refresh, 30000);
     window.addEventListener("focus", refresh);
+    window.addEventListener("dealbhaiya-data-updated", refresh);
     return () => {
       active = false;
       clearInterval(timer);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("dealbhaiya-data-updated", refresh);
     };
   }, [initialProperty.id]);
-  return <PropertyDetailsContent property={property} />;
+  return property ? (
+    <PropertyDetailsContent property={property} />
+  ) : (
+    <PageNotFound />
+  );
 }
 
 function PropertyDetailsContent({ property }) {
@@ -197,6 +209,14 @@ function PropertyDetailsContent({ property }) {
           <a href="#overview" className={detailClasses.sectionLink}>
             Overview
           </a>
+          {show("about") && (
+            <a
+              href="#more-about-property"
+              className={detailClasses.sectionLink}
+            >
+              More about & specifications
+            </a>
+          )}
           {show("facilities") && (
             <a
               href="#location-advantages"
@@ -218,6 +238,12 @@ function PropertyDetailsContent({ property }) {
         </nav>
 
         <PropertyTechnicalSummary property={property} location={location} />
+        {show("about") && (
+          <PropertyMoreDetails
+            key={`more-details-${property.id}`}
+            property={property}
+          />
+        )}
 
         {show("brochure") && (
           <PropertyBrochure
@@ -274,6 +300,10 @@ function PropertyDetailsContent({ property }) {
           )}
         </div>
 
+        <AdvertiserProfile
+          key={`advertiser-${property.id}-${property.advertiser?.id || "owner"}`}
+          property={property}
+        />
         <section className="mt-8 sm:mt-12" aria-labelledby="nearby-properties">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
             <div>
@@ -321,6 +351,7 @@ function PropertyDetailsContent({ property }) {
           />
         )}
         <RecentlyViewed excludeId={property.id} />
+        <RelatedProperties listing={property} />
       </article>
     </div>
   );
@@ -329,10 +360,7 @@ function PropertyDetailsContent({ property }) {
 function PropertyTechnicalSummary({ property, location }) {
   const { developer, possession, reraNumber, units } =
     property.projectDetails || {};
-  const area =
-    property.area > 0
-      ? `${Number(property.area).toLocaleString("en-IN")} sq.ft.`
-      : "";
+  const area = property.area > 0 ? areaLabel(property) : "";
   const possessionDate = possession
     ? new Date(`${possession}-01T00:00:00Z`)
     : null;

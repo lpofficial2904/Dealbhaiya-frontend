@@ -16,8 +16,13 @@ export async function api(path, options = {}) {
   } catch {
     throw new Error("Server se connection nahi ho pa raha. Please try again.");
   }
-  if (!response.ok)
-    throw new Error(data.error || "Something went wrong. Please try again.");
+  if (!response.ok) {
+    const error = new Error(
+      data.error || "Something went wrong. Please try again.",
+    );
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 let routerNavigate;

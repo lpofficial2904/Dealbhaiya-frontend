@@ -2,6 +2,7 @@
 
 import useWebsite from "../hooks/useWebsite";
 import { money, navigate } from "../lib";
+import { areaLabel, hasSquareFootArea } from "../propertyArea";
 import SiteLink from "./SiteLink";
 import Icon from "./Icon";
 
@@ -59,14 +60,14 @@ export default function PropertyComparison() {
     [
       "Price / sq.ft.",
       (p) =>
-        p.area > 0
+        p.area > 0 && hasSquareFootArea(p)
           ? `₹${Math.round(p.price / p.area).toLocaleString("en-IN")}${p.purpose === "rent" ? " / month" : ""}`
           : "Not provided",
     ],
     ["Location", (p) => [p.locality, p.city].filter(Boolean).join(", ")],
     ["Property type", (p) => p.type],
     ["Bedrooms", (p) => (p.bhk ? `${p.bhk} BHK` : "Not applicable")],
-    ["Area", (p) => `${p.area.toLocaleString("en-IN")} sq.ft.`],
+    ["Area", (p) => areaLabel(p)],
     ["Bathrooms", (p) => p.bathrooms ?? "Not provided"],
     ["Furnishing", (p) => p.furnishing || "Not provided"],
     ["Possession status", (p) => p.status],

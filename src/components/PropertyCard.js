@@ -1,4 +1,5 @@
 import { cn, money } from "../lib";
+import { areaLabel } from "../propertyArea";
 import Icon from "./Icon";
 import SiteLink from "./SiteLink";
 import { uiClasses } from "../tailwindClasses";
@@ -89,7 +90,7 @@ export default function PropertyCard({ property, saved, onSave }) {
                 </span>
                 <span className={`${meta} whitespace-nowrap`}>
                   <Icon name="area" size={14} className="text-[#50749a]" />
-                  {Number(property.area).toLocaleString("en-IN")} sq.ft.
+                  {areaLabel(property)}
                 </span>
               </div>
               <span className="hidden size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-navy transition-colors group-hover:bg-navy group-hover:text-gold-light sm:grid">

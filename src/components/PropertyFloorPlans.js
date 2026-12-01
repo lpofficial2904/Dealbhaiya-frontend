@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { cn, money } from "../lib";
+import { areaLabel, hasSquareFootArea } from "../propertyArea";
 import Icon from "./Icon";
 import Modal from "./Modal";
 import { uiClasses } from "../tailwindClasses";
@@ -33,7 +34,11 @@ export default function PropertyFloorPlans({ property, onEnquire }) {
       : "Asking price";
   const priceLabel = maxPrice ? `${priceKind} range` : priceKind;
   const pricePerSquareFoot =
-    !isRental && !maxPrice && price > 0 && area > 0
+    !isRental &&
+    !maxPrice &&
+    price > 0 &&
+    area > 0 &&
+    (plan || hasSquareFootArea(property))
       ? Math.round(price / area)
       : null;
 
@@ -161,7 +166,9 @@ export default function PropertyFloorPlans({ property, onEnquire }) {
               }
               value={
                 area
-                  ? `${Number(area).toLocaleString("en-IN")} sq.ft.`
+                  ? plan
+                    ? `${Number(area).toLocaleString("en-IN")} sq.ft.`
+                    : areaLabel(property)
                   : "On enquiry"
               }
             />

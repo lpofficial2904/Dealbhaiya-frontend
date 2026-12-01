@@ -14,6 +14,7 @@ import { setNearbyOrigin, nearbyProperties } from "../nearby";
 import { uiClasses } from "../tailwindClasses";
 import MarketplaceSearchTools from "./MarketplaceSearchTools";
 import PropertyMap from "./PropertyMap";
+import RelatedProperties from "./RelatedProperties";
 
 // Shared results UI for homepage searches, listings and saved properties.
 export default function PropertyListings({
@@ -49,7 +50,8 @@ export default function PropertyListings({
           ? b.price - a.price
           : sort === "newest"
             ? (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)
-            : b.area - a.area,
+            : (b.areaUnit && b.areaUnit !== "sqft" ? 0 : b.area) -
+              (a.areaUnit && a.areaUnit !== "sqft" ? 0 : a.area),
     );
 
   useEffect(() => {
@@ -370,6 +372,7 @@ export default function PropertyListings({
             ? "Nearby results include only listings with a saved map location. Distances are approximate, in a straight line."
             : site.home.text.sampleNote}
         </p>
+        {!savedOnly && <RelatedProperties query={query} />}
       </section>
     </div>
   );

@@ -9,10 +9,12 @@ import PropertyFeaturesEditor from "./PropertyFeaturesEditor";
 import { getDevicePosition } from "../location";
 import useWebsite from "../hooks/useWebsite";
 import { uiClasses } from "../tailwindClasses";
+import MoreDetailsEditor from "./MoreDetailsEditor";
 
-const maxGalleryPhotos = 8;
+const maxGalleryPhotos = 32;
 
 export default function PropertyListingForm({ onSuccess, existing }) {
+  const [moreDetails, setMoreDetails] = useState(existing?.moreDetails || {});
   const { site, user } = useWebsite();
   const propertyTypes = [
     ...new Set([
@@ -119,6 +121,7 @@ export default function PropertyListingForm({ onSuccess, existing }) {
       email: publicEmail,
     };
     values.purpose = purpose;
+    values.moreDetails = moreDetails;
     values.brochureUrl = brochureUrl;
     values.image = image;
     values.galleryImages = galleryImages;
@@ -319,7 +322,7 @@ export default function PropertyListingForm({ onSuccess, existing }) {
             />
           </label>
           <label>
-            Area (sq.ft.)
+            Area
             <input
               type="number"
               min="1"
@@ -330,6 +333,18 @@ export default function PropertyListingForm({ onSuccess, existing }) {
               className={uiClasses.inputReset}
             />
           </label>
+          <label>
+            Area unit
+            <select name="areaUnit" defaultValue={existing?.areaUnit || "sqft"}>
+              <option value="sqft">Square feet</option>
+              <option value="bigha">Bigha</option>
+            </select>
+          </label>
+          <input
+            type="hidden"
+            name="videoUrl"
+            value={existing?.videoUrl || ""}
+          />
           <label>
             Bedrooms
             <select
@@ -578,7 +593,11 @@ export default function PropertyListingForm({ onSuccess, existing }) {
                 name="publicPhone"
                 required={!existing}
                 maxLength={30}
-                defaultValue={existing?.listingContact?.phone || ""}
+                defaultValue={
+                  existing?.listingContact?.phone ||
+                  user?.publicProfile?.phone ||
+                  ""
+                }
                 className={uiClasses.inputReset}
               />
             </label>
@@ -761,6 +780,11 @@ export default function PropertyListingForm({ onSuccess, existing }) {
             className="[-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_#51a6ff] focus-visible:[outline-offset:4px]"
           />
         </label>
+        <MoreDetailsEditor
+          value={moreDetails}
+          onChange={setMoreDetails}
+          disabled={busy || uploading}
+        />
         <FloorPlanEditor
           plans={floorPlans}
           setPlans={setFloorPlans}
